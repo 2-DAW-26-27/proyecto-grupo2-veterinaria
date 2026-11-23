@@ -1,0 +1,47 @@
+package org.alixar.daw2.veterinaria.entities;
+
+import jakarta.persistence.*;
+import lombok.*;
+import org.apache.catalina.User;
+
+import java.time.LocalDateTime;
+
+@Entity
+@Table(name = "user_identities", uniqueConstraints = @UniqueConstraint(columnNames = {"provider", "provider_user_id"}))
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@ToString(exclude = "user")
+@EqualsAndHashCode(exclude = "user")
+public class UserIdentity {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @Column(name = "provider", nullable = false, length = 30)
+    private String provider;
+
+    @Column(name = "provider_user_id", nullable = false, length = 100)
+    private String providerUserId;
+
+    @Column(name = "provider_username", length = 100)
+    private String providerUsername;
+
+    @Column(name = "email", length = 150)
+    private String email;
+
+    @Column(name = "avatar_url", length = 500)
+    private String avatarUrl;
+
+    @Column(name = "linked_at")
+    private LocalDateTime linkedAt;
+
+    @Column(name = "last_login_at")
+    private LocalDateTime lastLoginAt;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id")
+    private User user;
+}

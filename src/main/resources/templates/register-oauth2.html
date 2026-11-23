@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head ('Ticket Logger - Registro')}"></head>
+<body class="d-flex flex-column h-100">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="flex-shrink-0">
+    <div class="container">
+        <h1 class="mt-5" th:text="#{msg.oauth.register.complete}"></h1>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <div class="d-flex align-items-center mb-3">
+                    <img class="avatar me-3" th:src="${pending.avatarUrl != null} ? ${pending.avatarUrl} : @{/img/avatar-default.svg}"
+                         referrerpolicy="no-referrer" onerror="this.onerror=null;this.src='/img/avatar-default.svg'" alt="avatar">
+                    <span th:text="#{msg.oauth.register.info(${pending.provider})}"></span>
+                </div>
+                <form th:action="@{/register/oauth2}" th:object="${oauth2RegisterForm}" method="post">
+                    <div class="mb-3">
+                        <label class="form-label" for="username" th:text="#{msg.oauth.register.username}"></label>
+                        <input type="text" class="form-control" id="username" th:field="*{username}"
+                               th:classappend="${#fields.hasErrors('username')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{username}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="email" th:text="#{msg.oauth.register.email}"></label>
+                        <!-- Si el proveedor garantiza el email, no se puede modificar -->
+                        <input type="email" class="form-control" id="email" th:field="*{email}"
+                               th:readonly="${pending.emailVerified}"
+                               th:classappend="${#fields.hasErrors('email')} ? 'is-invalid'">
+                        <div class="form-text" th:if="${pending.emailVerified}" th:text="#{msg.oauth.register.emailLocked}"></div>
+                        <div class="invalid-feedback" th:errors="*{email}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="firstName" th:text="#{msg.oauth.register.firstName}"></label>
+                        <input type="text" class="form-control" id="firstName" th:field="*{firstName}"
+                               th:classappend="${#fields.hasErrors('firstName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{firstName}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="lastName" th:text="#{msg.oauth.register.lastName}"></label>
+                        <input type="text" class="form-control" id="lastName" th:field="*{lastName}"
+                               th:classappend="${#fields.hasErrors('lastName')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{lastName}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" th:text="#{msg.oauth.register.submit}"></button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
