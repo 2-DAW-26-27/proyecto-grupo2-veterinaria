@@ -14,19 +14,57 @@
         <p th:text="${errorMessage}"></p>
     </div>
 
+    <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
+    <form th:action="@{/clinical-records}" method="get" class="row g-2 mb-3">
+        <select name="mascotaId" class="form-select">
+            <option value="">--</option>
+            <option th:each="m : ${listMascotas}"
+                    th:value="${m.id}" th:text="${m.nombre}"
+                    th:selected="${m.id == mascotaId}"></option>
+        </select>
+        <select name="vacunada" class="form-select">
+            <option value="">--</option>
+            <option value="true" th:text="#{msg.clinical-record.yes}"
+                    th:selected="${vacunada != null and vacunada}"></option>
+            <option value="false" th:text="#{msg.clinical-record.no}"
+                    th:selected="${vacunada != null and !vacunada}"></option>
+        </select>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
     <!-- Muestra todos los registros en una tabla -->
     <table class="table table-bordered mt-3">
         <thead>
         <tr>
-            <th th:text="#{msg.clinical-record.id}"></th>
-            <th th:text="#{msg.clinical-record.mascota}"></th>
-            <th th:text="#{msg.clinical-record.vacunada}"></th>
-            <th th:text="#{msg.clinical-record.fechaUltimaRevision}"></th>
+            <th>
+                <a th:href="@{/clinical-records(mascotaId=${mascotaId}, vacunada=${vacunada},
+                             sortField='id',
+                             sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.clinical-record.id}"></a>
+            </th>
+            <th>
+                <a th:href="@{/clinical-records(mascotaId=${mascotaId}, vacunada=${vacunada},
+                             sortField='mascota.nombre',
+                             sortDir=${sortField == 'mascota.nombre' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.clinical-record.mascota}"></a>
+            </th>
+            <th>
+                <a th:href="@{/clinical-records(mascotaId=${mascotaId}, vacunada=${vacunada},
+                             sortField='vacunada',
+                             sortDir=${sortField == 'vacunada' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.clinical-record.vacunada}"></a>
+            </th>
+            <th>
+                <a th:href="@{/clinical-records(mascotaId=${mascotaId}, vacunada=${vacunada},
+                             sortField='fechaUltimaRevision',
+                             sortDir=${sortField == 'fechaUltimaRevision' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.clinical-record.fechaUltimaRevision}"></a>
+            </th>
             <th th:text="#{msg.clinical-record.actions}"></th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="e : ${listFichasClinicas}">
+        <tr th:each="e : ${pageFichasClinicas.content}">
             <td th:text="${e.id}"></td>
             <td th:text="${e.mascota.nombre}"></td>
             <td th:text="${e.vacunada} ? #{msg.clinical-record.yes} : #{msg.clinical-record.no}"></td>
@@ -44,6 +82,16 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Controles de paginación: arrastran el filtro y el orden actuales -->
+    <nav th:if="${pageFichasClinicas.totalPages > 1}">
+        <a th:each="i : ${#numbers.sequence(0, pageFichasClinicas.totalPages - 1)}"
+           th:href="@{/clinical-records(page=${i}, size=${pageFichasClinicas.size},
+                        mascotaId=${mascotaId}, vacunada=${vacunada},
+                        sortField=${sortField}, sortDir=${sortDir})}"
+           th:text="${i + 1}"
+           th:classappend="${i == pageFichasClinicas.number} ? 'active'"></a>
+    </nav>
 
     <!-- Botón para añadir un registro nuevo -->
     <a th:href="@{/clinical-records/new}" class="btn btn-success mt-3" th:text="#{msg.clinical-record.add}"></a>
