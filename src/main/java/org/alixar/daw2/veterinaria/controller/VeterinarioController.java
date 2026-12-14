@@ -13,6 +13,12 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.alixar.daw2.veterinaria.specifications.VeterinarioSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.List;
 import java.util.Locale;
@@ -36,18 +42,34 @@ public class VeterinarioController {
     private MessageSource messageSource;
 
     /**
-     * Muestra el listado completo de veterinarios (con el número de su consultorio).
+     * Muestra el listado de veterinarios ordenado, paginado y filtrado por nombre y consultorio.
      */
     @GetMapping
-    public String listVeterinarios(Model model, Locale locale) {
-        List<Veterinario> listVeterinarios = null;
+    public String listVeterinarios(
+            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Long consultorioId,
+            @RequestParam(defaultValue = "nombre") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model, Locale locale) {
+        Page<Veterinario> pageVeterinarios = null;
         try {
-            listVeterinarios = veterinarioRepository.findAll();
+            Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+            Pageable pageable = PageRequest.of(page, size, sort);
+            Specification<Veterinario> spec = VeterinarioSpecifications.hasNombre(nombre)
+                    .and(VeterinarioSpecifications.hasConsultorio(consultorioId));
+            pageVeterinarios = veterinarioRepository.findAll(spec, pageable);
+            model.addAttribute("listConsultorios", consultorioRepository.findAll());
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.vet-controller.list.error", null, locale));
         }
-        model.addAttribute("listVeterinarios", listVeterinarios); // Pasar la lista de veterinarios al modelo
-        return "vets/vets"; // Nombre de la plantilla Thymeleaf a renderizar
+        model.addAttribute("pageVeterinarios", pageVeterinarios);
+        model.addAttribute("nombre", nombre);
+        model.addAttribute("consultorioId", consultorioId);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
+        return "vets/vets";
     }
 
     /**

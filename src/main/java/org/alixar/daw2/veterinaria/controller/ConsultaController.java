@@ -8,6 +8,7 @@ import org.alixar.daw2.veterinaria.repository.ConsultaRepository;
 import org.alixar.daw2.veterinaria.repository.MascotaRepository;
 import org.alixar.daw2.veterinaria.repository.TratamientoRepository;
 import org.alixar.daw2.veterinaria.repository.VeterinarioRepository;
+import org.alixar.daw2.veterinaria.specifications.ConsultaSpecifications;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataAccessException;
@@ -16,6 +17,11 @@ import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -47,20 +53,39 @@ public class ConsultaController {
     private MessageSource messageSource;
 
     /**
-     * Muestra el listado completo de consultas (con el nombre de la mascota, del veterinario y los tratamientos).
+     * Muestra el listado de consultas ordenado, paginado y filtrado por mascota, veterinario y urgencia.
      */
     @GetMapping
-    public String listConsultas(Model model, Locale locale) {
-        List<Consulta> listConsultas = null;
+    public String listConsultas(
+            @RequestParam(required = false) Long mascotaId,
+            @RequestParam(required = false) Long veterinarioId,
+            @RequestParam(required = false) Boolean urgente,
+            @RequestParam(defaultValue = "fechaHora") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model, Locale locale) {
+        Page<Consulta> pageConsultas = null;
         try {
-            listConsultas = consultaRepository.findAll();
+            Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+            Pageable pageable = PageRequest.of(page, size, sort);
+            Specification<Consulta> spec = ConsultaSpecifications.hasMascota(mascotaId)
+                    .and(ConsultaSpecifications.hasVeterinario(veterinarioId))
+                    .and(ConsultaSpecifications.isUrgente(urgente));
+            pageConsultas = consultaRepository.findAll(spec, pageable);
+            model.addAttribute("listMascotas", mascotaRepository.findAll());
+            model.addAttribute("listVeterinarios", veterinarioRepository.findAll());
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.consultation-controller.list.error", null, locale));
         }
-        model.addAttribute("listConsultas", listConsultas); // Pasar la lista de consultas al modelo
-        return "consultations/consultations"; // Nombre de la plantilla Thymeleaf a renderizar
+        model.addAttribute("pageConsultas", pageConsultas);
+        model.addAttribute("mascotaId", mascotaId);
+        model.addAttribute("veterinarioId", veterinarioId);
+        model.addAttribute("urgente", urgente);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
+        return "consultations/consultations";
     }
-
     /**
      * Muestra el formulario vacío para crear una consulta.
      */
