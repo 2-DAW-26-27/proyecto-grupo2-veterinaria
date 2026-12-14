@@ -56,3 +56,21 @@ INSERT INTO consulta_tratamiento (consulta_id, tratamiento_id) VALUES (4, 2);
 INSERT INTO consulta_tratamiento (consulta_id, tratamiento_id) VALUES (5, 4);
 INSERT INTO consulta_tratamiento (consulta_id, tratamiento_id) VALUES (6, 3);
 INSERT INTO consulta_tratamiento (consulta_id, tratamiento_id) VALUES (6, 5);
+
+-- Roles de la aplicacion (ids 1 a 3)
+INSERT IGNORE INTO roles (id, name) VALUES (1, 'ROLE_ADMIN');
+INSERT IGNORE INTO roles (id, name) VALUES (2, 'ROLE_VETERINARIO');
+INSERT IGNORE INTO roles (id, name) VALUES (3, 'ROLE_USER');
+
+-- Usuarios de ejemplo. La contraseña de todos ellos es: password (guardada cifrada con BCrypt)
+INSERT IGNORE INTO users (id, email, password, enabled, first_name, last_name, created_date, last_modified_date, last_password_change_date)
+VALUES (1, 'admin@veterinaria.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'Admin', 'Veterinaria', NOW(), NOW(), NOW());
+INSERT IGNORE INTO users (id, email, password, enabled, first_name, last_name, created_date, last_modified_date, last_password_change_date)
+VALUES (2, 'vet@veterinaria.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'John', 'China', NOW(), NOW(), NOW());
+INSERT IGNORE INTO users (id, email, password, enabled, first_name, last_name, created_date, last_modified_date, last_password_change_date)
+VALUES (3, 'user@veterinaria.com', '$2b$12$FVRijCavVZ7Qt15.CQssHe9m/6eLAdjAv0PiOKFIjMU161wApxzye', TRUE, 'Usuario', 'Normal', NOW(), NOW(), NOW());
+
+-- Rol de cada usuario
+INSERT IGNORE INTO user_roles (user_id, role_id) VALUES (1, 1);
+INSERT IGNORE INTO user_roles (user_id, role_id) VALUES (2, 2);
+INSERT IGNORE INTO user_roles (user_id, role_id) VALUES (3, 3);
