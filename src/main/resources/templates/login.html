@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{msg.login.title})}"></head>
+<body>
+<!-- Incluir el fragmento del header -->
+<header th:replace="~{fragments/header :: header}"></header>
+
+<main class="container mt-5">
+    <h1 th:text="#{msg.login.title}"></h1>
+
+    <!-- Spring Security redirige a /login?error si el email o la contraseña no son correctos -->
+    <div th:if="${param.error}" class="alert alert-danger" th:text="#{msg.login.error}"></div>
+    <!-- Spring Security redirige a /login?logout tras cerrar sesión -->
+    <div th:if="${param.logout}" class="alert alert-success" th:text="#{msg.login.logout}"></div>
+
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <!-- th:action añade automáticamente el token CSRF -->
+            <form th:action="@{/login}" method="post" class="mt-4">
+                <!-- Campo de email (debe llamarse "email", igual que usernameParameter en SecurityConfig) -->
+                <div class="mb-3">
+                    <label for="email" class="form-label" th:text="#{msg.login.email}"></label>
+                    <input type="email" id="email" name="email" class="form-control"
+                           th:placeholder="#{msg.login.email}" required autofocus/>
+                </div>
+                <!-- Campo de contraseña -->
+                <div class="mb-3">
+                    <label for="password" class="form-label" th:text="#{msg.login.password}"></label>
+                    <input type="password" id="password" name="password" class="form-control"
+                           th:placeholder="#{msg.login.password}" required/>
+                </div>
+                <button type="submit" class="btn btn-primary w-100" th:text="#{msg.login.submit}"></button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<!-- Incluir el fragmento del footer -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

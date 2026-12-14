@@ -1,5 +1,5 @@
 <!-- header.html -->
-<header th:fragment="header" xmlns:th="http://www.w3.org/1999/xhtml">
+<header th:fragment="header" xmlns:th="http://www.w3.org/1999/xhtml" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
     <!-- Fixed navbar -->
     <nav class="navbar navbar-expand-md navbar-dark fixed-top bg-dark">
         <div class="container-fluid">
@@ -12,22 +12,22 @@
                     <li class="nav-item">
                         <a class="nav-link active" aria-current="page" href="#" th:href="@{/}" th:text="#{msg.home}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VETERINARIO','USER')">
                         <a class="nav-link" href="#" th:href="@{/pets}" th:text="#{msg.pet}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" href="#" th:href="@{/vets}" th:text="#{msg.vet}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VETERINARIO')">
                         <a class="nav-link" href="#" th:href="@{/clinical-records}" th:text="#{msg.clinical-record}"></a>
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasRole('ADMIN')">
                         <a class="nav-link" href="#" th:href="@{/offices}" th:text="#{msg.office}"></a> <!--Consultorio-->
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VETERINARIO','USER')">
                         <a class="nav-link" href="#" th:href="@{/consultations}" th:text="#{msg.consultation}"></a><!--Consulta-->
                     </li>
-                    <li class="nav-item">
+                    <li class="nav-item" sec:authorize="hasAnyRole('ADMIN','VETERINARIO')">
                         <a class="nav-link" href="#" th:href="@{/treatments}" th:text="#{msg.treatment}"></a>
                     </li>
                 </ul>
@@ -37,6 +37,24 @@
                         <option value="en" th:selected="${#locale.language == 'en'}">English</option>
                     </select>
                 </form>
+                <!-- Bienvenida y botones de Login y Logout -->
+                <ul class="navbar-nav ms-3 mb-2 mb-md-0">
+                    <!-- Usuario autenticado: muestra su email -->
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <span class="navbar-text me-3"><span th:text="#{msg.welcome}"></span> <span sec:authentication="name"></span></span>
+                    </li>
+                    <!-- Mostrar enlace de login si el usuario no está autenticado -->
+                    <li class="nav-item" sec:authorize="!isAuthenticated()">
+                        <a class="nav-link" th:href="@{/login}" th:text="#{msg.login}"></a>
+                    </li>
+                    <!-- Mostrar enlace de logout si el usuario está autenticado (logout se hace por POST) -->
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/logout}"
+                           onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+                           th:text="#{msg.logout}"></a>
+                        <form id="logout-form" th:action="@{/logout}" method="post" style="display: none;"></form>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
