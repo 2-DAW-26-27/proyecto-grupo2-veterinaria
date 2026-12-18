@@ -51,7 +51,7 @@ public class SecurityConfig {
                     logger.debug("Configurando autorización de solicitudes HTTP");
                     auth
                             // Acceso anónimo: inicio, login, páginas de error y recursos estáticos
-                            .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                            .requestMatchers("/", "/login", "/error","/register", "/register/oauth2", "/css/**", "/js/**", "/images/**").permitAll()
                             // Solo ADMIN: gestión de veterinarios y consultorios
                             .requestMatchers("/vets/**", "/offices/**").hasRole("ADMIN")
                             // ADMIN y VETERINARIO: datos clínicos
