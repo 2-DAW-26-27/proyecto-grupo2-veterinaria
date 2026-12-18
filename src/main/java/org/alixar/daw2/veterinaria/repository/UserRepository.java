@@ -18,4 +18,8 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return un Optional con el usuario si existe, o vacío si no existe.
      */
     Optional<User> findByEmail(String email);
+    Optional<User> findByEmailIgnoreCase(String email);
+    Optional<User> findByUsername(String username);
+    boolean existsByUsername(String username);
+    boolean existsByEmailIgnoreCase(String email);
 }
