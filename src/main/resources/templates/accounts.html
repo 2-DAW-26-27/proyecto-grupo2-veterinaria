@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head ('Ticket Logger - Cuentas vinculadas')}"></head>
+<body class="d-flex flex-column h-100">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="flex-shrink-0">
+    <div class="container">
+        <h1 class="mt-5" th:text="#{msg.oauth.accounts.title}"></h1>
+        <div th:if="${ok != null}" class="alert alert-success" th:text="#{${ok}}"></div>
+        <div th:if="${error != null}" class="alert alert-danger" th:text="#{${error}}"></div>
+        <div th:if="${!hasPassword}" class="alert alert-warning" th:text="#{msg.oauth.accounts.noPassword}"></div>
+
+        <ul class="list-group">
+            <li th:each="p : ${providers}" class="list-group-item d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <i class="bi fs-3 me-3" th:classappend="${p.icon}"></i>
+                    <div>
+                        <strong th:text="${p.name}"></strong>
+                        <div th:if="${linked.get(p.id) != null}" class="small text-muted">
+                            <span th:text="${linked.get(p.id).providerUsername}"></span>
+                            <span th:if="${linked.get(p.id).email != null}" th:text="'· ' + ${linked.get(p.id).email}"></span>
+                            <span th:if="${linked.get(p.id).linkedAt != null}"
+                                  th:text="'· ' + #{msg.oauth.accounts.linkedAt} + ' ' + ${linked.get(p.id).linkedAt.toLocalDate()}"></span>
+                        </div>
+                        <div th:if="${linked.get(p.id) == null}" class="small text-muted"
+                             th:text="#{msg.oauth.accounts.notLinked}"></div>
+                    </div>
+                </div>
+                <form th:if="${linked.get(p.id) == null}" th:action="@{/accounts/link/{id}(id=${p.id})}" method="post">
+                    <button type="submit" class="btn btn-sm btn-primary" th:text="#{msg.oauth.accounts.link}"></button>
+                </form>
+                <form th:if="${linked.get(p.id) != null}" th:action="@{/accounts/unlink/{id}(id=${linked.get(p.id).id})}" method="post">
+                    <button type="submit" class="btn btn-sm btn-outline-danger" th:text="#{msg.oauth.accounts.unlink}"></button>
+                </form>
+            </li>
+        </ul>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

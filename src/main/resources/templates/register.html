@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head ('Ticket Logger - Registro')}"></head>
+<body class="d-flex flex-column h-100">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="flex-shrink-0">
+    <div class="container">
+        <h1 class="mt-5" th:text="#{msg.oauth.register.title}"></h1>
+        <div class="row justify-content-center">
+            <div class="col-md-6">
+                <form th:action="@{/register}" th:object="${registerForm}" method="post">
+                    <div class="mb-3" th:each="f : ${ {'username','email','firstName','lastName'} }">
+                        <label class="form-label" th:for="${f}" th:text="#{'msg.oauth.register.' + ${f}}"></label>
+                        <input th:type="${f == 'email'} ? 'email' : 'text'" class="form-control"
+                               th:id="${f}" th:field="*{__${f}__}"
+                               th:classappend="${#fields.hasErrors(f)} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{__${f}__}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="password" th:text="#{msg.oauth.register.password}"></label>
+                        <input type="password" class="form-control" id="password" th:field="*{password}"
+                               th:classappend="${#fields.hasErrors('password')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{password}"></div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="confirmPassword" th:text="#{msg.oauth.register.confirmPassword}"></label>
+                        <input type="password" class="form-control" id="confirmPassword" th:field="*{confirmPassword}"
+                               th:classappend="${#fields.hasErrors('confirmPassword')} ? 'is-invalid'">
+                        <div class="invalid-feedback" th:errors="*{confirmPassword}"></div>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100" th:text="#{msg.oauth.register.submit}"></button>
+                </form>
+                <p class="text-center mt-3">
+                    <span th:text="#{msg.oauth.register.haveAccount}"></span>
+                    <a th:href="@{/login}" th:text="#{spring.security.ui.login.title}"></a>
+                </p>
+            </div>
+        </div>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>
