@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/head :: head(#{msg.error.generic.title})}"></head>
+<body class="d-flex flex-column h-100">
+<header th:replace="~{fragments/header :: header}"></header>
+<main class="flex-shrink-0">
+    <div class="container mt-5">
+        <h1 th:text="${errorCode}">Error</h1>
+        <p class="lead" th:text="#{msg.error.generic.message}">Ha ocurrido un error inesperado.</p>
+        <a th:href="@{/}" class="btn btn-primary" th:text="#{msg.error.backHome}">Volver al inicio</a>
+    </div>
+</main>
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+</body>
+</html>

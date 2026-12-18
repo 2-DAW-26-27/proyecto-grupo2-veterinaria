@@ -60,3 +60,31 @@ CREATE TABLE IF NOT EXISTS consulta_tratamiento (
     FOREIGN KEY (consulta_id) REFERENCES consulta(id),
     FOREIGN KEY (tratamiento_id) REFERENCES tratamiento(id)
 );
+
+-- Crear tabla para los usuarios que inician sesion (login con email y contraseña)
+CREATE TABLE IF NOT EXISTS users (
+                                     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                     email VARCHAR(100) NOT NULL UNIQUE,
+                                     password VARCHAR(100) NOT NULL,
+                                     enabled BOOLEAN NOT NULL,
+                                     first_name VARCHAR(50) NOT NULL,
+                                     last_name VARCHAR(50) NOT NULL,
+                                     created_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                                     last_modified_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                                     last_password_change_date TIMESTAMP NULL
+);
+
+-- Crear tabla para los roles
+CREATE TABLE IF NOT EXISTS roles (
+                                     id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                     name VARCHAR(50) NOT NULL UNIQUE
+);
+
+-- Tabla intermedia User <-> Role
+CREATE TABLE IF NOT EXISTS user_roles (
+                                          user_id BIGINT NOT NULL,
+                                          role_id BIGINT NOT NULL,
+                                          PRIMARY KEY (user_id, role_id),
+                                          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+                                          FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);

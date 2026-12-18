@@ -5,9 +5,15 @@ import org.alixar.daw2.veterinaria.entities.FichaClinica;
 import org.alixar.daw2.veterinaria.entities.Mascota;
 import org.alixar.daw2.veterinaria.repository.FichaClinicaRepository;
 import org.alixar.daw2.veterinaria.repository.MascotaRepository;
+import org.alixar.daw2.veterinaria.specifications.FichaClinicaSpecifications;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.MessageSource;
 import org.springframework.dao.DataAccessException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -36,18 +42,34 @@ public class FichaClinicaController {
     private MessageSource messageSource;
 
     /**
-     * Muestra el listado completo de fichas clínicas (con el nombre de la mascota).
+     * Muestra el listado de fichas clínicas ordenado, paginado y filtrado por mascota y vacunación.
      */
     @GetMapping
-    public String listFichasClinicas(Model model, Locale locale) {
-        List<FichaClinica> listFichasClinicas = null;
+    public String listFichasClinicas(
+            @RequestParam(required = false) Long mascotaId,
+            @RequestParam(required = false) Boolean vacunada,
+            @RequestParam(defaultValue = "id") String sortField,
+            @RequestParam(defaultValue = "asc") String sortDir,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size,
+            Model model, Locale locale) {
+        Page<FichaClinica> pageFichasClinicas = null;
         try {
-            listFichasClinicas = fichaClinicaRepository.findAll();
+            Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
+            Pageable pageable = PageRequest.of(page, size, sort);
+            Specification<FichaClinica> spec = FichaClinicaSpecifications.hasMascota(mascotaId)
+                    .and(FichaClinicaSpecifications.isVacunada(vacunada));
+            pageFichasClinicas = fichaClinicaRepository.findAll(spec, pageable);
+            model.addAttribute("listMascotas", mascotaRepository.findAll());
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.clinical-record-controller.list.error", null, locale));
         }
-        model.addAttribute("listFichasClinicas", listFichasClinicas); // Pasar la lista de fichas al modelo
-        return "clinical-records/clinical-records"; // Nombre de la plantilla Thymeleaf a renderizar
+        model.addAttribute("pageFichasClinicas", pageFichasClinicas);
+        model.addAttribute("mascotaId", mascotaId);
+        model.addAttribute("vacunada", vacunada);
+        model.addAttribute("sortField", sortField);
+        model.addAttribute("sortDir", sortDir);
+        return "clinical-records/clinical-records";
     }
 
     /**

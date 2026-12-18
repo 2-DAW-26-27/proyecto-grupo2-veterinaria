@@ -14,20 +14,57 @@
         <p th:text="${errorMessage}"></p>
     </div>
 
+    <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
+    <form th:action="@{/vets}" method="get" class="row g-2 mb-3">
+        <input type="text" name="nombre" th:value="${nombre}" class="form-control"/>
+        <select name="consultorioId" class="form-select">
+            <option value="">--</option>
+            <option th:each="c : ${listConsultorios}"
+                    th:value="${c.id}" th:text="${c.numero}"
+                    th:selected="${c.id == consultorioId}"></option>
+        </select>
+        <button type="submit" class="btn btn-primary">Buscar</button>
+    </form>
+
     <!-- Muestra todos los registros en una tabla -->
     <table class="table table-bordered mt-3">
         <thead>
         <tr>
-            <th th:text="#{msg.vet.id}"></th>
-            <th th:text="#{msg.vet.nombre}"></th>
-            <th th:text="#{msg.vet.aniosExperiencia}"></th>
-            <th th:text="#{msg.vet.fechaAlta}"></th>
-            <th th:text="#{msg.vet.consultorio}"></th>
+            <th>
+                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                             sortField='id',
+                             sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.vet.id}"></a>
+            </th>
+            <th>
+                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                             sortField='nombre',
+                             sortDir=${sortField == 'nombre' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.vet.nombre}"></a>
+            </th>
+            <th>
+                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                             sortField='aniosExperiencia',
+                             sortDir=${sortField == 'aniosExperiencia' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.vet.aniosExperiencia}"></a>
+            </th>
+            <th>
+                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                             sortField='fechaAlta',
+                             sortDir=${sortField == 'fechaAlta' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.vet.fechaAlta}"></a>
+            </th>
+            <th>
+                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                             sortField='consultorio.numero',
+                             sortDir=${sortField == 'consultorio.numero' and sortDir == 'asc' ? 'desc' : 'asc'})}"
+                   th:text="#{msg.vet.consultorio}"></a>
+            </th>
             <th th:text="#{msg.vet.actions}"></th>
         </tr>
         </thead>
         <tbody>
-        <tr th:each="e : ${listVeterinarios}">
+        <tr th:each="e : ${pageVeterinarios.content}">
             <td th:text="${e.id}"></td>
             <td th:text="${e.nombre}"></td>
             <td th:text="${e.aniosExperiencia}"></td>
@@ -46,6 +83,16 @@
         </tr>
         </tbody>
     </table>
+
+    <!-- Controles de paginación: arrastran el filtro y el orden actuales -->
+    <nav th:if="${pageVeterinarios.totalPages > 1}">
+        <a th:each="i : ${#numbers.sequence(0, pageVeterinarios.totalPages - 1)}"
+           th:href="@{/vets(page=${i}, size=${pageVeterinarios.size},
+                        nombre=${nombre}, consultorioId=${consultorioId},
+                        sortField=${sortField}, sortDir=${sortDir})}"
+           th:text="${i + 1}"
+           th:classappend="${i == pageVeterinarios.number} ? 'active'"></a>
+    </nav>
 
     <!-- Botón para añadir un registro nuevo -->
     <a th:href="@{/vets/new}" class="btn btn-success mt-3" th:text="#{msg.vet.add}"></a>

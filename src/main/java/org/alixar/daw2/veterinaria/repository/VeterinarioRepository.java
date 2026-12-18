@@ -2,13 +2,14 @@ package org.alixar.daw2.veterinaria.repository;
 
 import org.alixar.daw2.veterinaria.entities.Veterinario;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 /**
  * Repositorio Spring Data JPA de `Veterinario`.
  */
-public interface VeterinarioRepository extends JpaRepository<Veterinario, Long> {
+public interface VeterinarioRepository extends JpaRepository<Veterinario, Long>, JpaSpecificationExecutor<Veterinario> {
 
     /** Comprueba si ya existe un veterinario con ese nombre (alta). */
     @Query("SELECT COUNT(v) > 0 FROM Veterinario v WHERE v.nombre = :nombre")
