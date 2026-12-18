@@ -39,7 +39,11 @@
                 </form>
                 <!-- Bienvenida y botones de Login y Logout -->
                 <ul class="navbar-nav ms-3 mb-2 mb-md-0">
-                    <!-- Usuario autenticado: muestra su email -->
+                    <!-- Cuentas vinculadas (OAuth2) -->
+                    <li class="nav-item" sec:authorize="isAuthenticated()">
+                        <a class="nav-link" th:href="@{/accounts}" th:text="#{msg.oauth.accounts.title}"></a>
+                    </li>
+                    <!-- Usuario autenticado: muestra su nombre de usuario -->
                     <li class="nav-item" sec:authorize="isAuthenticated()">
                         <span class="navbar-text me-3"><span th:text="#{msg.welcome}"></span> <span sec:authentication="name"></span></span>
                     </li>

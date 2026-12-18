@@ -64,8 +64,9 @@ CREATE TABLE IF NOT EXISTS consulta_tratamiento (
 -- Crear tabla para los usuarios que inician sesion (login con email y contraseña)
 CREATE TABLE IF NOT EXISTS users (
                                      id BIGINT AUTO_INCREMENT PRIMARY KEY,
+                                     username VARCHAR(50) NOT NULL UNIQUE,
                                      email VARCHAR(100) NOT NULL UNIQUE,
-                                     password VARCHAR(100) NOT NULL,
+                                     password VARCHAR(100)  NULL,
                                      enabled BOOLEAN NOT NULL,
                                      first_name VARCHAR(50) NOT NULL,
                                      last_name VARCHAR(50) NOT NULL,
@@ -82,9 +83,23 @@ CREATE TABLE IF NOT EXISTS roles (
 
 -- Tabla intermedia User <-> Role
 CREATE TABLE IF NOT EXISTS user_roles (
-                                          user_id BIGINT NOT NULL,
-                                          role_id BIGINT NOT NULL,
-                                          PRIMARY KEY (user_id, role_id),
-                                          FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
-                                          FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+     user_id BIGINT NOT NULL,
+     role_id BIGINT NOT NULL,
+     PRIMARY KEY (user_id, role_id),
+     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+     FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS user_identities (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    provider VARCHAR(30) NOT NULL,
+    provider_user_id VARCHAR(100) NOT NULL,
+    provider_username VARCHAR(100),
+    email VARCHAR(150),
+    avatar_url VARCHAR(500),
+    linked_at TIMESTAMP NULL,
+    last_login_at TIMESTAMP NULL,
+    user_id BIGINT NOT NULL,
+    UNIQUE KEY uk_provider_user (provider, provider_user_id),
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+    );

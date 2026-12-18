@@ -30,6 +30,8 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + email));
+        // Los usuarios que solo entran con un proveedor no tienen contraseña: se usa "" (nunca coincide)
+        String password = user.getPassword() != null ? user.getPassword() : "";
         // Convierte los roles del usuario en autoridades (GrantedAuthority)
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
                 .password(user.getPassword())

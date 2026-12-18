@@ -2,6 +2,10 @@
 <html xmlns:th="http://www.thymeleaf.org">
 <head th:replace="~{fragments/head :: head(#{msg.login.title})}"></head>
 <body>
+<style>
+    .btn-facebook { background-color: #1877f2; border-color: #1877f2; color: #fff; }
+    .btn-facebook:hover { background-color: #145dbf; border-color: #145dbf; color: #fff; }
+</style>
 <!-- Incluir el fragmento del header -->
 <header th:replace="~{fragments/header :: header}"></header>
 
@@ -9,7 +13,9 @@
     <h1 th:text="#{msg.login.title}"></h1>
 
     <!-- Spring Security redirige a /login?error si el email o la contraseña no son correctos -->
-    <div th:if="${param.error}" class="alert alert-danger" th:text="#{msg.login.error}"></div>
+    <div th:if="${oauthError != null}" class="alert alert-danger" th:text="#{${oauthError}}"></div>
+    <div th:if="${param.error != null and oauthError == null}" class="alert alert-danger" th:text="#{msg.login.error}"></div>
+    <div th:if="${param.registered != null}" class="alert alert-success" th:text="#{msg.login.registered}"></div>
     <!-- Spring Security redirige a /login?logout tras cerrar sesión -->
     <div th:if="${param.logout}" class="alert alert-success" th:text="#{msg.login.logout}"></div>
 
@@ -31,6 +37,20 @@
                 </div>
                 <button type="submit" class="btn btn-primary w-100" th:text="#{msg.login.submit}"></button>
             </form>
+
+            <!-- Botones de los proveedores OAuth2 activos (los pinta OAuth2ProviderCatalog) -->
+            <div th:if="${!#lists.isEmpty(providers)}" class="mt-4">
+                <div class="text-center text-muted mb-2" th:text="#{msg.oauth.login.or}"></div>
+                <a th:each="p : ${providers}" th:href="@{/oauth2/authorization/{id}(id=${p.id})}"
+                   class="btn w-100 mb-2" th:classappend="${p.cssClass}">
+                    <i class="bi" th:classappend="${p.icon}"></i>
+                    <span th:text="#{msg.oauth.login.with(${p.name})}"></span>
+                </a>
+            </div>
+            <p class="text-center mt-3">
+                <span th:text="#{msg.login.noAccount}"></span>
+                <a th:href="@{/register}" th:text="#{msg.login.register}"></a>
+            </p>
         </div>
     </div>
 </main>
@@ -39,3 +59,4 @@
 <footer th:replace="~{fragments/footer :: footer}"></footer>
 </body>
 </html>
+

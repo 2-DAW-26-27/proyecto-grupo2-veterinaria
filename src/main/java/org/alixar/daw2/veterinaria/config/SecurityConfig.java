@@ -1,5 +1,7 @@
 package org.alixar.daw2.veterinaria.config;
 
+import org.alixar.daw2.veterinaria.handlers.CustomOAuth2FailureHandler;
+import org.alixar.daw2.veterinaria.handlers.CustomOAuth2SuccessHandler;
 import org.alixar.daw2.veterinaria.services.CustomUserDetailsService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +30,10 @@ public class SecurityConfig {
 
     @Autowired
     private CustomUserDetailsService userDetailsService;
+    @Autowired
+    private CustomOAuth2SuccessHandler customOAuth2SuccessHandler;
+    @Autowired
+    private CustomOAuth2FailureHandler customOAuth2FailureHandler;
 
     /**
      * Configura el filtro de seguridad para las solicitudes HTTP, especificando
@@ -63,6 +69,13 @@ public class SecurityConfig {
                             .defaultSuccessUrl("/")
                             .permitAll();
                 })
+                .oauth2Login(oauth2 -> oauth2
+                        .loginPage("/login")
+                        .successHandler(customOAuth2SuccessHandler)
+                        .failureHandler(customOAuth2FailureHandler))
+                .logout(logout -> logout
+                        .logoutSuccessUrl("/login?logout")
+                        .permitAll())
                 .sessionManagement(session -> {
                     logger.debug("Configurando política de gestión de sesiones");
                     session.sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED); // Usa sesiones cuando sea necesario

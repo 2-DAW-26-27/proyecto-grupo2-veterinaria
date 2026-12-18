@@ -10,7 +10,9 @@ import org.springframework.data.annotation.LastModifiedDate;
 import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 /**
@@ -35,6 +37,11 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotEmpty(message = "{msg.user.username.notEmpty}")
+    @Size(max = 50)
+    @Column(name = "username", nullable = false, unique = true, length = 50)
+    private String username;
+
     // Email del usuario. Se usa como "nombre de usuario" en el login (obligatorio y único).
     @NotEmpty(message = "{msg.user.email.notEmpty}")
     @Email(message = "{msg.user.email.invalid}")
@@ -43,9 +50,7 @@ public class User {
     private String email;
 
     // Contraseña cifrada con BCrypt.
-    @NotEmpty(message = "{msg.user.password.notEmpty}")
-    @Size(min = 8, message = "{msg.user.password.size}")
-    @Column(name = "password", nullable = false)
+    @Column(name = "password")
     private String password;
 
     // Indica si el usuario está habilitado para iniciar sesión.
@@ -87,6 +92,9 @@ public class User {
             inverseJoinColumns = @JoinColumn(name = "role_id")
     )
     private Set<Role> roles = new HashSet<>();
+    @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("provider ASC")
+    private List<UserIdentity> identities = new ArrayList<>();
 
     /**
      * Establece la contraseña del usuario y actualiza la fecha del último cambio de contraseña.

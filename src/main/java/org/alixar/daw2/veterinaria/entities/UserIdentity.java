@@ -2,7 +2,7 @@ package org.alixar.daw2.veterinaria.entities;
 
 import jakarta.persistence.*;
 import lombok.*;
-import org.apache.catalina.User;
+
 
 import java.time.LocalDateTime;
 
