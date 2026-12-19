@@ -91,13 +91,14 @@
     </table>
 
     <!-- Controles de paginación: arrastran el filtro y el orden actuales -->
-    <nav th:if="${pageVeterinarios.totalPages > 1}">
+    <nav th:if="${pageVeterinarios.totalPages > 1}" class="d-flex flex-wrap gap-1 mt-3">
         <a th:each="i : ${#numbers.sequence(0, pageVeterinarios.totalPages - 1)}"
            th:href="@{/vets(page=${i}, size=${pageVeterinarios.size},
                         nombre=${nombre}, consultorioId=${consultorioId},
                         sortField=${sortField}, sortDir=${sortDir})}"
            th:text="${i + 1}"
-           th:classappend="${i == pageVeterinarios.number} ? 'active'"></a>
+           class="btn"
+           th:classappend="${i == pageVeterinarios.number} ? 'btn-primary active' : 'btn-outline-primary'"></a>
     </nav>
 
     <!-- Botón para añadir un registro nuevo -->
