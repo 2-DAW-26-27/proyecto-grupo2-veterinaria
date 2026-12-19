@@ -55,12 +55,31 @@ public class FichaClinicaController {
             Model model, Locale locale) {
         Page<FichaClinica> pageFichasClinicas = null;
         try {
+            // Primero se elige "vacunada" y, según eso, se limitan las mascotas del desplegable.
+            List<Mascota> listMascotas = (vacunada == null)
+                    ? mascotaRepository.findAll()
+                    : mascotaRepository.findMascotasConFichaVacunada(vacunada);
+
+            // Si la mascota elegida ya no encaja con el valor de "vacunada", se quita.
+            if (mascotaId != null) {
+                boolean valida = false;
+                for (Mascota m : listMascotas) {
+                    if (mascotaId.equals(m.getId())) {
+                        valida = true;
+                        break;
+                    }
+                }
+                if (!valida) {
+                    mascotaId = null;
+                }
+            }
+
             Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
             Pageable pageable = PageRequest.of(page, size, sort);
             Specification<FichaClinica> spec = FichaClinicaSpecifications.hasMascota(mascotaId)
                     .and(FichaClinicaSpecifications.isVacunada(vacunada));
             pageFichasClinicas = fichaClinicaRepository.findAll(spec, pageable);
-            model.addAttribute("listMascotas", mascotaRepository.findAll());
+            model.addAttribute("listMascotas", listMascotas);
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.clinical-record-controller.list.error", null, locale));
         }
