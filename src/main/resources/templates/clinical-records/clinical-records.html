@@ -90,13 +90,15 @@
     </table>
 
     <!-- Controles de paginación: arrastran el filtro y el orden actuales -->
-    <nav th:if="${pageFichasClinicas.totalPages > 1}">
+    <!-- Controles de paginación: arrastran el filtro y el orden actuales -->
+    <nav th:if="${pageFichasClinicas.totalPages > 1}" class="d-flex flex-wrap gap-1 mt-3">
         <a th:each="i : ${#numbers.sequence(0, pageFichasClinicas.totalPages - 1)}"
            th:href="@{/clinical-records(page=${i}, size=${pageFichasClinicas.size},
                         mascotaId=${mascotaId}, vacunada=${vacunada},
                         sortField=${sortField}, sortDir=${sortDir})}"
            th:text="${i + 1}"
-           th:classappend="${i == pageFichasClinicas.number} ? 'active'"></a>
+           class="btn"
+           th:classappend="${i == pageFichasClinicas.number} ? 'btn-primary active' : 'btn-outline-primary'"></a>
     </nav>
 
     <!-- Botón para añadir un registro nuevo -->
