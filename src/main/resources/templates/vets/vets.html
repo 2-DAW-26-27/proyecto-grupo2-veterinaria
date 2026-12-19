@@ -16,13 +16,19 @@
 
     <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
     <form th:action="@{/vets}" method="get" class="row g-2 mb-3">
-        <input type="text" name="nombre" th:value="${nombre}" class="form-control"/>
-        <select name="consultorioId" class="form-select">
-            <option value="">--</option>
-            <option th:each="c : ${listConsultorios}"
-                    th:value="${c.id}" th:text="${c.numero}"
-                    th:selected="${c.id == consultorioId}"></option>
-        </select>
+        <div class="col-12">
+            <label for="nombre" class="form-label" th:text="#{msg.vet.nombre}"></label>
+            <input type="text" id="nombre" name="nombre" th:value="${nombre}" class="form-control"/>
+        </div>
+        <div class="col-12">
+            <label for="consultorioId" class="form-label" th:text="#{msg.vet.consultorio}"></label>
+            <select id="consultorioId" name="consultorioId" class="form-select">
+                <option value="">--</option>
+                <option th:each="c : ${listConsultorios}"
+                        th:value="${c.id}" th:text="${c.numero}"
+                        th:selected="${c.id == consultorioId}"></option>
+            </select>
+        </div>
         <button type="submit" class="btn btn-primary">Buscar</button>
     </form>
 

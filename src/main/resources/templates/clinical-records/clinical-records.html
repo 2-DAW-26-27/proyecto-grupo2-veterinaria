@@ -16,19 +16,25 @@
 
     <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
     <form th:action="@{/clinical-records}" method="get" class="row g-2 mb-3">
-        <select name="mascotaId" class="form-select">
-            <option value="">--</option>
-            <option th:each="m : ${listMascotas}"
-                    th:value="${m.id}" th:text="${m.nombre}"
-                    th:selected="${m.id == mascotaId}"></option>
-        </select>
-        <select name="vacunada" class="form-select">
-            <option value="">--</option>
-            <option value="true" th:text="#{msg.clinical-record.yes}"
-                    th:selected="${vacunada != null and vacunada}"></option>
-            <option value="false" th:text="#{msg.clinical-record.no}"
-                    th:selected="${vacunada != null and !vacunada}"></option>
-        </select>
+        <div class="col-12">
+            <label for="mascotaId" class="form-label" th:text="#{msg.clinical-record.mascota}"></label>
+            <select id="mascotaId" name="mascotaId" class="form-select">
+                <option value="">--</option>
+                <option th:each="m : ${listMascotas}"
+                        th:value="${m.id}" th:text="${m.nombre}"
+                        th:selected="${m.id == mascotaId}"></option>
+            </select>
+        </div>
+        <div class="col-12">
+            <label for="vacunada" class="form-label" th:text="#{msg.clinical-record.vacunada}"></label>
+            <select id="vacunada" name="vacunada" class="form-select">
+                <option value="">--</option>
+                <option value="true" th:text="#{msg.clinical-record.yes}"
+                        th:selected="${vacunada != null and vacunada}"></option>
+                <option value="false" th:text="#{msg.clinical-record.no}"
+                        th:selected="${vacunada != null and !vacunada}"></option>
+            </select>
+        </div>
         <button type="submit" class="btn btn-primary">Buscar</button>
     </form>
 

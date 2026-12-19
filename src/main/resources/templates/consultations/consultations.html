@@ -16,25 +16,34 @@
 
     <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
     <form th:action="@{/consultations}" method="get" class="row g-2 mb-3">
-        <select name="mascotaId" class="form-select">
-            <option value="">--</option>
-            <option th:each="m : ${listMascotas}"
-                    th:value="${m.id}" th:text="${m.nombre}"
-                    th:selected="${m.id == mascotaId}"></option>
-        </select>
-        <select name="veterinarioId" class="form-select">
-            <option value="">--</option>
-            <option th:each="v : ${listVeterinarios}"
-                    th:value="${v.id}" th:text="${v.nombre}"
-                    th:selected="${v.id == veterinarioId}"></option>
-        </select>
-        <select name="urgente" class="form-select">
-            <option value="">--</option>
-            <option value="true" th:text="#{msg.consultation.yes}"
-                    th:selected="${urgente != null and urgente}"></option>
-            <option value="false" th:text="#{msg.consultation.no}"
-                    th:selected="${urgente != null and !urgente}"></option>
-        </select>
+        <div class="col-12">
+            <label for="mascotaId" class="form-label" th:text="#{msg.consultation.mascota}"></label>
+            <select id="mascotaId" name="mascotaId" class="form-select">
+                <option value="">--</option>
+                <option th:each="m : ${listMascotas}"
+                        th:value="${m.id}" th:text="${m.nombre}"
+                        th:selected="${m.id == mascotaId}"></option>
+            </select>
+        </div>
+        <div class="col-12">
+            <label for="veterinarioId" class="form-label" th:text="#{msg.consultation.veterinario}"></label>
+            <select id="veterinarioId" name="veterinarioId" class="form-select">
+                <option value="">--</option>
+                <option th:each="v : ${listVeterinarios}"
+                        th:value="${v.id}" th:text="${v.nombre}"
+                        th:selected="${v.id == veterinarioId}"></option>
+            </select>
+        </div>
+        <div class="col-12">
+            <label for="urgente" class="form-label" th:text="#{msg.consultation.urgente}"></label>
+            <select id="urgente" name="urgente" class="form-select">
+                <option value="">--</option>
+                <option value="true" th:text="#{msg.consultation.yes}"
+                        th:selected="${urgente != null and urgente}"></option>
+                <option value="false" th:text="#{msg.consultation.no}"
+                        th:selected="${urgente != null and !urgente}"></option>
+            </select>
+        </div>
         <button type="submit" class="btn btn-primary">Buscar</button>
     </form>
 
