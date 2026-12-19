@@ -6,6 +6,8 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
+
 /**
  * Repositorio Spring Data JPA de `Veterinario`.
  */
@@ -26,4 +28,9 @@ public interface VeterinarioRepository extends JpaRepository<Veterinario, Long>,
     /** Comprueba si ese consultorio está asignado a otro veterinario distinto del indicado (edición). */
     @Query("SELECT COUNT(v) > 0 FROM Veterinario v WHERE v.consultorio.id = :consultorioId AND v.id != :id")
     boolean existsVeterinarioByConsultorioIdAndNotId(@Param("consultorioId") Long consultorioId, @Param("id") Long id);
+
+    /** Veterinarios que han atendido alguna vez a esa mascota (para el filtro de consultas). */
+    @Query("SELECT v FROM Veterinario v WHERE v.id IN " +
+            "(SELECT c.veterinario.id FROM Consulta c WHERE c.mascota.id = :mascotaId) ORDER BY v.id")
+    List<Veterinario> findVeterinariosConConsultaDeMascota(@Param("mascotaId") Long mascotaId);
 }

@@ -18,7 +18,7 @@
     <form th:action="@{/consultations}" method="get" class="row g-2 mb-3">
         <div class="col-12">
             <label for="mascotaId" class="form-label" th:text="#{msg.consultation.mascota}"></label>
-            <select id="mascotaId" name="mascotaId" class="form-select">
+            <select id="mascotaId" name="mascotaId" class="form-select" onchange="this.form.submit()">
                 <option value="">--</option>
                 <option th:each="m : ${listMascotas}"
                         th:value="${m.id}" th:text="${m.nombre}"
@@ -27,7 +27,7 @@
         </div>
         <div class="col-12">
             <label for="veterinarioId" class="form-label" th:text="#{msg.consultation.veterinario}"></label>
-            <select id="veterinarioId" name="veterinarioId" class="form-select">
+            <select id="veterinarioId" name="veterinarioId" class="form-select" onchange="this.form.submit()">
                 <option value="">--</option>
                 <option th:each="v : ${listVeterinarios}"
                         th:value="${v.id}" th:text="${v.nombre}"
@@ -36,7 +36,7 @@
         </div>
         <div class="col-12">
             <label for="urgente" class="form-label" th:text="#{msg.consultation.urgente}"></label>
-            <select id="urgente" name="urgente" class="form-select">
+            <select id="urgente" name="urgente" class="form-select" onchange="this.form.submit()">
                 <option value="">--</option>
                 <option value="true" th:text="#{msg.consultation.yes}"
                         th:selected="${urgente != null and urgente}"></option>

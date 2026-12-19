@@ -73,8 +73,17 @@ public class ConsultaController {
                     .and(ConsultaSpecifications.hasVeterinario(veterinarioId))
                     .and(ConsultaSpecifications.isUrgente(urgente));
             pageConsultas = consultaRepository.findAll(spec, pageable);
-            model.addAttribute("listMascotas", mascotaRepository.findAll());
-            model.addAttribute("listVeterinarios", veterinarioRepository.findAll());
+
+            // Las opciones de mascota y veterinario se limitan entre sí:
+            // con un veterinario elegido, solo salen sus mascotas; con una mascota elegida, solo sus veterinarios.
+            List<Mascota> listMascotas = (veterinarioId == null)
+                    ? mascotaRepository.findAll()
+                    : mascotaRepository.findMascotasConConsultaDeVeterinario(veterinarioId);
+            List<Veterinario> listVeterinarios = (mascotaId == null)
+                    ? veterinarioRepository.findAll()
+                    : veterinarioRepository.findVeterinariosConConsultaDeMascota(mascotaId);
+            model.addAttribute("listMascotas", listMascotas);
+            model.addAttribute("listVeterinarios", listVeterinarios);
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.consultation-controller.list.error", null, locale));
         }
