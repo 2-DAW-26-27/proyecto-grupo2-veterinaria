@@ -27,14 +27,17 @@ public class CustomUserDetailsService implements UserDetailsService {
      * @throws UsernameNotFoundException Si no existe ningún usuario con ese email.
      */
     @Override
-    public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
-        User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + email));
+    public UserDetails loadUserByUsername(String identifier) throws UsernameNotFoundException {
+        // El formulario de login manda el email; el login con Facebook manda el username
+        User user = userRepository.findByEmail(identifier)
+                .or(() -> userRepository.findByUsername(identifier))
+                .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado: " + identifier));
+
         // Los usuarios que solo entran con un proveedor no tienen contraseña: se usa "" (nunca coincide)
         String password = user.getPassword() != null ? user.getPassword() : "";
-        // Convierte los roles del usuario en autoridades (GrantedAuthority)
+
         return org.springframework.security.core.userdetails.User.withUsername(user.getEmail())
-                .password(user.getPassword())
+                .password(password) // <-- antes era user.getPassword(), que puede ser null
                 .authorities(user.getRoles().stream()
                         .map(Role::getName)
                         .toArray(String[]::new))
