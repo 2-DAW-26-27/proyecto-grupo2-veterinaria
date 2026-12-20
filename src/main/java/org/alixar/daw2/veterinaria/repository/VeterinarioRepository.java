@@ -1,5 +1,6 @@
 package org.alixar.daw2.veterinaria.repository;
 
+import org.alixar.daw2.veterinaria.entities.Consultorio;
 import org.alixar.daw2.veterinaria.entities.Veterinario;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

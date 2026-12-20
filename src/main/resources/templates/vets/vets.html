@@ -17,12 +17,17 @@
     <!-- Formulario de búsqueda: mantiene el filtro en la URL -->
     <form th:action="@{/vets}" method="get" class="row g-2 mb-3">
         <div class="col-12">
-            <label for="nombre" class="form-label" th:text="#{msg.vet.nombre}"></label>
-            <input type="text" id="nombre" name="nombre" th:value="${nombre}" class="form-control"/>
+            <label for="veterinarioId" class="form-label" th:text="#{msg.vet.nombre}"></label>
+            <select id="veterinarioId" name="veterinarioId" class="form-select" onchange="this.form.submit()">
+                <option value="">--</option>
+                <option th:each="v : ${listVeterinarios}"
+                        th:value="${v.id}" th:text="${v.nombre}"
+                        th:selected="${v.id == veterinarioId}"></option>
+            </select>
         </div>
         <div class="col-12">
             <label for="consultorioId" class="form-label" th:text="#{msg.vet.consultorio}"></label>
-            <select id="consultorioId" name="consultorioId" class="form-select">
+            <select id="consultorioId" name="consultorioId" class="form-select" onchange="this.form.submit()">
                 <option value="">--</option>
                 <option th:each="c : ${listConsultorios}"
                         th:value="${c.id}" th:text="${c.numero}"
@@ -37,31 +42,31 @@
         <thead>
         <tr>
             <th>
-                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                <a th:href="@{/vets(veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                              sortField='id',
                              sortDir=${sortField == 'id' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.vet.id}"></a>
             </th>
             <th>
-                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                <a th:href="@{/vets(veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                              sortField='nombre',
                              sortDir=${sortField == 'nombre' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.vet.nombre}"></a>
             </th>
             <th>
-                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                <a th:href="@{/vets(veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                              sortField='aniosExperiencia',
                              sortDir=${sortField == 'aniosExperiencia' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.vet.aniosExperiencia}"></a>
             </th>
             <th>
-                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                <a th:href="@{/vets(veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                              sortField='fechaAlta',
                              sortDir=${sortField == 'fechaAlta' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.vet.fechaAlta}"></a>
             </th>
             <th>
-                <a th:href="@{/vets(nombre=${nombre}, consultorioId=${consultorioId},
+                <a th:href="@{/vets(veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                              sortField='consultorio.numero',
                              sortDir=${sortField == 'consultorio.numero' and sortDir == 'asc' ? 'desc' : 'asc'})}"
                    th:text="#{msg.vet.consultorio}"></a>
@@ -94,7 +99,7 @@
     <nav th:if="${pageVeterinarios.totalPages > 1}" class="d-flex flex-wrap gap-1 mt-3">
         <a th:each="i : ${#numbers.sequence(0, pageVeterinarios.totalPages - 1)}"
            th:href="@{/vets(page=${i}, size=${pageVeterinarios.size},
-                        nombre=${nombre}, consultorioId=${consultorioId},
+                        veterinarioId=${veterinarioId}, consultorioId=${consultorioId},
                         sortField=${sortField}, sortDir=${sortDir})}"
            th:text="${i + 1}"
            class="btn"

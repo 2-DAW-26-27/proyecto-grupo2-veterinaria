@@ -38,9 +38,11 @@
             <label for="urgente" class="form-label" th:text="#{msg.consultation.urgente}"></label>
             <select id="urgente" name="urgente" class="form-select" onchange="this.form.submit()">
                 <option value="">--</option>
-                <option value="true" th:text="#{msg.consultation.yes}"
+                <option value="true" th:if="${haySi or (urgente != null and urgente)}"
+                        th:text="#{msg.consultation.yes}"
                         th:selected="${urgente != null and urgente}"></option>
-                <option value="false" th:text="#{msg.consultation.no}"
+                <option value="false" th:if="${hayNo or (urgente != null and !urgente)}"
+                        th:text="#{msg.consultation.no}"
                         th:selected="${urgente != null and !urgente}"></option>
             </select>
         </div>
