@@ -33,7 +33,7 @@ public class AccountController {
 
     @GetMapping("/accounts")
     public String accounts(Authentication authentication, HttpSession session, Model model) {
-        User user = accountService.findByUsername(authentication.getName()).orElseThrow();
+        User user = accountService.findByIdentifier(authentication.getName()).orElseThrow();
         Map<String, UserIdentity> linked = new LinkedHashMap<>();
         for (UserIdentity identity : accountService.findIdentities(user.getId())) {
             linked.put(identity.getProvider(), identity);
@@ -59,14 +59,14 @@ public class AccountController {
             session.setAttribute(FLASH_ERROR, "msg.oauth.error.generic");
             return "redirect:/accounts";
         }
-        User user = accountService.findByUsername(authentication.getName()).orElseThrow();
+        User user = accountService.findByIdentifier(authentication.getName()).orElseThrow();
         session.setAttribute(LINKING_USER_ID, user.getId());
         return "redirect:/oauth2/authorization/" + provider;
     }
 
     @PostMapping("/accounts/unlink/{identityId}")
     public String unlink(@PathVariable Long identityId, Authentication authentication, HttpSession session) {
-        User user = accountService.findByUsername(authentication.getName()).orElseThrow();
+        User user = accountService.findByIdentifier(authentication.getName()).orElseThrow();
         try {
             accountService.unlink(user.getId(), identityId);
             session.setAttribute(FLASH_OK, "msg.oauth.unlink.ok");
