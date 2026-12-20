@@ -84,6 +84,12 @@ public class ConsultaController {
                     : veterinarioRepository.findVeterinariosConConsultaDeMascota(mascotaId);
             model.addAttribute("listMascotas", listMascotas);
             model.addAttribute("listVeterinarios", listVeterinarios);
+            // El desplegable de urgente solo ofrece Sí / No si existen consultas así
+            // para la mascota (y veterinario) elegidos
+            Specification<Consulta> base = ConsultaSpecifications.hasMascota(mascotaId)
+                    .and(ConsultaSpecifications.hasVeterinario(veterinarioId));
+            model.addAttribute("haySi", consultaRepository.count(base.and(ConsultaSpecifications.isUrgente(true))) > 0);
+            model.addAttribute("hayNo", consultaRepository.count(base.and(ConsultaSpecifications.isUrgente(false))) > 0);
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.consultation-controller.list.error", null, locale));
         }

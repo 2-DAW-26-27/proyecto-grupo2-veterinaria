@@ -19,6 +19,14 @@ public class VeterinarioSpecifications {
                 cb.like(cb.lower(root.get("nombre")), "%" + nombre.trim().toLowerCase() + "%");
     }
 
+    /** Veterinario con ese id. */
+    public static Specification<Veterinario> hasId(Long veterinarioId) {
+        if (veterinarioId == null) {
+            return (root, query, cb) -> cb.conjunction();
+        }
+        return (root, query, cb) -> cb.equal(root.get("id"), veterinarioId);
+    }
+
     /** Veterinarios asignados al consultorio con ese id. */
     public static Specification<Veterinario> hasConsultorio(Long consultorioId) {
         if (consultorioId == null) {

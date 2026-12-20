@@ -46,7 +46,7 @@ public class VeterinarioController {
      */
     @GetMapping
     public String listVeterinarios(
-            @RequestParam(required = false) String nombre,
+            @RequestParam(required = false) Long veterinarioId,
             @RequestParam(required = false) Long consultorioId,
             @RequestParam(defaultValue = "nombre") String sortField,
             @RequestParam(defaultValue = "asc") String sortDir,
@@ -57,15 +57,19 @@ public class VeterinarioController {
         try {
             Sort sort = Sort.by(Sort.Direction.fromString(sortDir), sortField);
             Pageable pageable = PageRequest.of(page, size, sort);
-            Specification<Veterinario> spec = VeterinarioSpecifications.hasNombre(nombre)
+            Specification<Veterinario> spec = VeterinarioSpecifications.hasId(veterinarioId)
                     .and(VeterinarioSpecifications.hasConsultorio(consultorioId));
             pageVeterinarios = veterinarioRepository.findAll(spec, pageable);
-            model.addAttribute("listConsultorios", consultorioRepository.findAll());
+            // Con un veterinario elegido, el desplegable de consultorios solo ofrece los suyos
+            model.addAttribute("listConsultorios", (veterinarioId == null)
+                    ? consultorioRepository.findAll()
+                    : consultorioRepository.findConsultoriosDeVeterinario(veterinarioId));
+            model.addAttribute("listVeterinarios", veterinarioRepository.findAll());
         } catch (DataAccessException e) {
             model.addAttribute("errorMessage", messageSource.getMessage("msg.vet-controller.list.error", null, locale));
         }
         model.addAttribute("pageVeterinarios", pageVeterinarios);
-        model.addAttribute("nombre", nombre);
+        model.addAttribute("veterinarioId", veterinarioId);
         model.addAttribute("consultorioId", consultorioId);
         model.addAttribute("sortField", sortField);
         model.addAttribute("sortDir", sortDir);
